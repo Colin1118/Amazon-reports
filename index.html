@@ -3,12 +3,256 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Amazon Reports</title>
+  <title>Amazon 报表中心</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f172a;
+      --accent: #ff9900;
+      --accent-hover: #e68a00;
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(255, 153, 0, 0.10), transparent 32%),
+        radial-gradient(circle at top left, rgba(15, 23, 42, 0.06), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 56px 24px 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fff7e6;
+      color: #b45309;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #fde68a;
+      margin-bottom: 18px;
+    }
+
+    .badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(255, 153, 0, 0.2);
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 640px;
+    }
+
+    main {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), #fbbf24);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.22);
+      border-color: #cbd5e1;
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      color: var(--primary);
+    }
+
+    .card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+      flex: 1;
+      margin-bottom: 22px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .open-link {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card:hover .open-link {
+      color: #b45309;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+  </style>
 </head>
 <body>
-  <h1>Amazon 报表中心</h1>
-  <ul>
-    <li><a href="./amazon-weekly/">亚马逊竞品周度报表</a></li>
-  </ul>
+  <header>
+    <div class="badge">持续更新中</div>
+    <h1>Amazon 业务报表中心</h1>
+    <p class="subtitle">
+      集中展示亚马逊竞品跟踪与运营分析报表，点击下方卡片即可查看最新交互式数据。
+    </p>
+  </header>
+
+  <main>
+    <div class="section-title">全部报表</div>
+
+    <div class="grid">
+      <!-- 报表卡片 1：亚马逊竞品周度报表 -->
+      <a class="card" href="./amazon-weekly/" target="_blank" rel="noopener">
+        <div class="card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="M7 15l4-4 3 3 5-6"/>
+          </svg>
+        </div>
+        <h2>亚马逊竞品周度报表</h2>
+        <p>
+          汇总核心竞品价格、排名、评分及促销动态，支持交互式筛选与趋势对比，每周定期更新。
+        </p>
+        <div class="card-footer">
+          <span class="tag">周度更新</span>
+          <span class="open-link">
+            查看报表
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/>
+              <path d="M13 6l6 6-6 6"/>
+            </svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- 以后新增报表，复制上面整段 <a class="card">...</a> 改标题和 href 即可 -->
+    </div>
+  </main>
+
+  <footer>
+    Amazon Reports · 内部数据看板 · Powered by GitHub Pages
+  </footer>
 </body>
 </html>
