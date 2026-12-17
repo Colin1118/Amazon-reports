@@ -688,7 +688,8 @@ function ratingBadge(a){
   const cur = r.curRating ?? r.rating;
   if(cur==null) return `<div class="ratingline muted" title="本期评分未采集，不能用基线评分代替">★ 未采集</div>`;
   const delta = ratingDeltaHtml(r);
-  return `<div class="ratingline" title="本期评分 ${cur}；基线评分 ${r.rating??"—"}；累计评论 ${r.curReviews??"—"}（评论数为累计值）">★ ${esc(cur)}${delta?` ${delta}`:""}</div>`;
+  const reviews = r.curReviews ?? r.reviews;
+  return `<div class="ratingline" title="本期评分 ${cur}；基线评分 ${r.rating??"—"}；累计评论 ${r.curReviews??"—"}（评论数为累计值）">★ ${esc(cur)}${delta?` ${delta}`:""}${reviews?`<span class="note" style="font-weight:500">· ${esc(reviews)}</span>`:""}</div>`;
 }
 function salesBadge(a){
   const r = RATING_MAP[a];
@@ -1079,6 +1080,16 @@ function filtered(){
 
 function detail(r){
   const row = (k,b,n,c)=>`<tr><td class="note" style="width:120px">${k}</td><td class="mono">${b??"—"}</td><td class="mono">${n??"—"}</td><td class="${typeof c==="number"?cls(c):""}">${c??""}</td></tr>`;
+  const ratingBase = [r.rating,r.reviews].filter(v=>v!=null&&v!=="").join(" · ");
+  const ratingNow = [r.curRating,r.curReviews].filter(v=>v!=null&&v!=="").join(" · ");
+  const ratingChanges = [];
+  if(r.ratingDelta!=null){
+    ratingChanges.push(Math.abs(r.ratingDelta)<0.05 ? "评分持平" : `评分${r.ratingDelta>0?"+":""}${r.ratingDelta.toFixed(1)}`);
+  }
+  if(r.reviewDelta!=null){
+    ratingChanges.push(`评论${r.reviewDelta>=0?"+":""}${r.reviewDelta}`);
+  }
+  const ratingChange = ratingChanges.join("；");
   const ppu = (r.ppudir? `<span class="${cls(r.dppu)}">${pc(r.ppupct)}</span>` : `<span class="note">不可比</span>`);
   return `<tr class="det"><td colspan="11"><div class="detbox">
   <div class="note" style="margin-bottom:6px">${esc(r.ti||"")}</div>
@@ -1093,7 +1104,7 @@ function detail(r){
   ${(()=>{const [rb,rn,rd]=rankPair(r); return row("竞争排名（采集位序）",rb,rn,rd);})()}
   ${row("是否下架", r.boff, r.noff, (r.boff!==r.noff)?"状态改变":null)}
   ${row("BuyBox", r.bBuybox||"—", r.buybox||"—", r.buyboxChange||null)}
-  ${row("评分 / 评论", [r.rating,r.reviews].filter(Boolean).join(" · ")||"—", null, null)}
+  ${row("评分 / 评论", ratingBase||"—", ratingNow||"—", ratingChange)}
   ${row("销量（阈值标签）", cleanSales(r.bSales??r.sales)||"—", cleanSales(r.nSales)||"—", null)}
   ${row("基线内价格区间", (r.pmin!=null&&r.pmax!=null)?`$${r.pmin} – $${r.pmax}`:"—", null, r.noise?"本次变化落在基线自身波动内":null)}
   </tbody></table>
