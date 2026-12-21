@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生产会产品清单 12/21</title>
+<meta name="claude:search" content="12月21日生产会的产品参考清单：每个 SKU 的下单数量、Deal 与平日日销、成交价、评分评论与竞品对比，并按库存可卖天数分档。可以搜索、按品牌和分档筛选、排序，点开每行查看竞品明细。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: 工作参考，冷静直接，像生产会上摊开的备货审核单
+   IDEA: 控制室读数面板 —— 每个 SKU 一条“库存可卖天数”刻度条
+   PICTURE: 可卖天数分档条（全部 SKU 一屏扫完），点开看竞品
+   COLOUR+TYPE: 钢灰面板、黑白、警示红；Inter Tight + Inter
+   LAYOUT: 顶部一行结论+读数，主体是可筛选的 SKU 刻度列表 */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0d0f,#eef1f3);--mut:light-dark(#56606a,#9aa4ad);--line:light-dark(#c3cad1,#2e343a);--red:#e8251a;--amb:light-dark(#b87400,#f0a531);--grn:light-dark(#1d7a46,#4cc483);--blu:light-dark(#1f5fa8,#6aa8ee);--track:light-dark(#e7ebee,#2a2f34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Inter Tight",Inter,system-ui,"PingFang SC",sans-serif}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd h1{font-size:clamp(26px,4vw,42px);line-height:1.08;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.hd p{margin:0;color:var(--mut);max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+.kpi{background:var(--panel);padding:14px 16px}
+.kpi b{display:block;font:700 clamp(22px,3vw,32px)/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:13px}
+.kpi.r b{color:var(--red)}.kpi.a b{color:var(--amb)}.kpi.b b{color:var(--blu)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:first-child{grid-column:1/-1}}
+</style>
+<header class="band hd"><div class="wrap">
+  <h1 id="title">生产会 12/21：24 个 SKU，合计下单 138,805 件</h1>
+  <p id="sub">按“下单量 ÷ 平均日销”算出可卖天数，默认平均日销 = (Deal 日销 + 平日日销) ÷ 2；先看偏高和偏紧的，再逐个对照 Deal 表现和竞品。本期 24 个 SKU 里 8 个活动还在进行（12/10–12/24，已跑 12 天），3 个经核实未参加活动，3 个 QTY 未填。</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<style>
+.ctl{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,14px)}
+.ctl .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl input,.ctl select{font:inherit;font-size:16px;height:44px;padding:0 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px}
+.ctl input{flex:1 1 220px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{font:inherit;font-size:14px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:8px;width:100%}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media(max-width:900px){.ctl{position:static}}
+</style>
+<div class="ctl"><div class="wrap">
+  <input id="q" type="search" placeholder="搜索 SKU / ASIN / 品名 / 竞品品牌" aria-label="搜索">
+  <select id="brand" aria-label="品牌"><option value="">全部品牌</option></select>
+  <select id="sort" aria-label="排序">
+    <option value="cov">按可卖天数（高→低）</option>
+    <option value="covA">按可卖天数（低→高）</option>
+    <option value="qty">按下单量</option>
+    <option value="mon">按近月销量</option>
+    <option value="nU">按平日日销</option>
+    <option value="mix">按平均日销</option>
+    <option value="lift">按 Deal 拉升倍数</option>
+  </select>
+  <div class="seg" role="group" aria-label="日销口径">
+    <button data-m="c" aria-pressed="true">Deal/平日平均</button>
+    <button data-m="n" aria-pressed="false">仅平日日销</button>
+  </div>
+  <div class="legend" id="legend"></div>
+</div></div>
+
+<style>
+.list{display:grid;gap:8px;margin-top:4px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,2.2fr) 84px 128px 92px 130px minmax(0,1.5fr);gap:14px;align-items:center;padding:12px 16px}
+.row>summary::-webkit-details-marker{display:none}
+.nm b{display:block;font-weight:600;line-height:1.3}
+.nm small{color:var(--mut);font-size:13px}
+.chip{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;background:var(--track);color:var(--mut);margin-right:6px}
+.chip.ds{background:light-dark(#fde7e5,#3a2120);color:var(--red)}
+.chip.new{background:var(--ink);color:var(--panel)}
+.cell{font-size:13px;color:var(--mut);line-height:1.35}
+.cell .num{font-size:15px;color:var(--ink);font-weight:600}
+.cell .num.avg{font-size:17px;font-weight:700}
+.cov{display:grid;gap:4px}
+.cov .top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.cov .top .num{font-size:17px;font-weight:700}
+.bar{position:relative;height:10px;background:var(--track);border-radius:3px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.bar u{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--mut);opacity:.6}
+.t-hi{color:var(--red)}.t-wa{color:var(--amb)}.t-ok{color:var(--grn)}.t-lo{color:var(--blu)}.t-na{color:var(--mut)}
+@media(max-width:900px){.row>summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}.nm,.cov{grid-column:1/-1}}
+</style>
+<main class="band" style="padding-top:16px"><div class="wrap">
+  <div id="count" class="cell" style="margin-bottom:8px"></div>
+  <div class="list" id="list"></div>
+  <p id="empty" class="cell" hidden>没有匹配的产品，换个关键词或清空筛选。</p>
+</div></main>
+
+<style>
+.det{border-top:1px solid var(--line);padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px}
+.det h3{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 6px}
+.det p{margin:0 0 10px;font-size:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:14px}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12.5px}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tr.me td{font-weight:600;background:var(--track)}
+a{color:var(--blu)}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.det{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.foot{color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+.foot details{margin-top:6px}.foot summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:600}
+.foot ul{margin:4px 0 0;padding-left:18px}
+</style>
+<footer class="band foot"><div class="wrap">
+  <details open><summary>口径说明</summary><ul>
+    <li><b>可卖天数（默认，Deal/平日平均）</b> = 下单量 QTY ÷ 平均日销，平均日销 = (Deal 日销 + 平日日销) ÷ 2；未参加活动或无活动数据的 SKU 只用平日日销。</li>
+    <li><b>可卖天数（仅平日日销）</b> = QTY ÷ 平日日销（12/13–12/19 近 7 天日均），可切换对比。</li>
+    <li><b>分档</b>：≥ 270 天偏高；180–269 关注；90–179 合理；&lt; 90 偏紧。刻度条上的竖线是 180 天。</li>
+    <li><b>Deal 日销</b>：已结束活动 = Campaign 归因件数 ÷ 活动天数；进行中活动 = 活动窗订单明细件数 ÷ 已跑 12 天（归因仅覆盖 19–30%，尚未结算）。<b>Deal ASP</b> = 活动销售额 ÷ 件数。</li>
+    <li><b>平日日销</b> = 源表「非Campaign_7日日均销量」；<b>平日 ASP</b>：已结束取 12/14 价格快照，进行中取原价 List Price。</li>
+    <li><b>竞品</b>：同组按销量标签降序取前 5，件数为前台近月下限估算；“竞品 ASP 中位”= 5 个竞品挂牌价的中位数，差价 = 我方 Deal 价 − 中位价。</li>
+    <li><b>3 个 SKU 经人工核实未参加任何活动</b>：CNS0907-B、WMK1814-A、SOM120-A。活动表按父体/SKU 误挂，归因 0 / 0 / 4 件，而活动窗内按常规价分别卖了 851 / 6,962 / 1,296 件，故 Deal 列清空、只留平日数据。</li>
+    <li><b>4 行黑五基准污染</b>（标“黑五基准”）：VTB240-A、ACE0227-A、GLY1000-B、MTP0227 的活动窗为 11/05–11/19，其平日 7 日窗口落在 11/20–11/26 感恩节–黑五周，基准虚高 → 拉升倍数被低估、可卖天数偏保守，属真实下限而非缺货信号。</li>
+    <li><b>QTY 缺数 3 个</b>：AST050（活动表无记录）、WMK1814-A（未参加活动）、WMK0907（有 ASIN 无活动窗），归入“无法计算”档。</li>
+    <li><b>近月销量</b>为前台显示的下限值（如 1K+ 记 1,000），竞品销量同口径，不可与日销直接比较。</li>
+  </ul></details>
+  <p style="margin-top:14px">来源：生产会表_20261221.xlsx（生产会 24 行、QTY 来自 SKU_QTY_1221.xlsx）；活动表 latest_campaign_20261221_150834.csv，采集快照 2026-12-14 09:20，价格快照 12/14；竞品数据取同期采集批次。</p>
+</div></footer>
+
+<script>
+{
+const D=[{"brand":"micro ingredients","sku":"BA-MI-TAU400-A-UPC","asin":"B0G11T5RL2","name":"Taurine 1,000mg with CoQ10, Amino Acid, 400 Softgels | Supports Heart Health & Exercise Recovery* | Pet Friendly Taurine Supplement for Cats & Dogs* | With MCT Oil | Non-GMO","dU":15.93,"dP":9.29,"nU":8.71,"nP":9.99,"qty":3000,"rating":4.5,"reviews":75,"mon":200.0,"comps":[{"asin":"B01CUYHCX6","units":6000.0,"asp":19.95,"brand":"Nutricost","rating":4.6,"reviews":8188.0},{"asin":"B0019LRYD0","units":6000.0,"asp":8.7,"brand":"NOW Foods","rating":4.6,"reviews":7652.0},{"asin":"B000LVDLR2","units":4000.0,"asp":9.75,"brand":"Life Extension","rating":4.6,"reviews":3402.0},{"asin":"B000RMH2C0","units":1000.0,"asp":5.87,"brand":"NOW Foods","rating":4.6,"reviews":2617.0},{"asin":"B0B9Q5BQ6T","units":600.0,"asp":20.96,"brand":"BulkSupplements","rating":4.5,"reviews":601.0}],"note":"进行中，截至12/24；非Deal价取原价List；竞品件数为销量标签下限估算；Deal 件数取窗内订单明细 243 件（活动未结束，归因仅 45 件未结算）","ws":"12/10","we":"12/24","days":15,"run":12,"status":"live","sttxt":"进行中","excl":false,"cMed":9.75,"cGap":-0.46,"lift":1.829,"disc":0.0701,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-ZCP300","asin":"B0G1CY7BXX","name":"Zinc Picolinate 100mg Per Serving, 300 Softgels with Coconut MCT Oil | 50mg Per Softgel. Immune Support and Skin Health*. Chelated Trace Mineral Form of Zinc with Picolinic Acid. Non-GMO.","dU":27.13,"dP":14.99,"nU":25.57,"nP":19.99,"qty":2100,"rating":4.8,"reviews":174,"mon":700.0,"comps":[{"asin":"B0797NSHQX","units":20000.0,"asp":15.0,"brand":"THORNE","rating":4.8,"reviews":6386.0},{"asin":"B00083B1DY","units":20000.0,"asp":16.0,"brand":"Pure Encapsulations","rating":4.8,"reviews":15428.0},{"asin":"B0017QCNUQ","units":10000.0,"asp":13.5,"brand":"Pure Encapsulations","rating":4.8,"reviews":4851.0},{"asin":"B0012ZQPKG","units":9000.0,"asp":20.0,"brand":"THORNE","rating":4.8,"reviews":11446.0},{"asin":"B00B8YTP12","units":7000.0,"asp":41.0,"brand":"THORNE","rating":4.8,"reviews":11446.0}],"note":"进行中，截至12/24；非Deal价取原价List；竞品件数为销量标签下限估算；Deal 件数取窗内订单明细 413 件（活动未结束，归因仅 111 件未结算）","ws":"12/10","we":"12/24","days":15,"run":12,"status":"live","sttxt":"进行中","excl":false,"cMed":16.0,"cGap":-1.01,"lift":1.061,"disc":0.2501,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-GJB0907-A","asin":"B0BXYB91BJ","name":"Micro Ingredients Organic Goji Berries 2lbs (32oz) | Large Whole Sun-Dried Berries | Raw Wolfberries | For Trail Mix, Juice, & Tea | Sulfate Free, Vegan Friendly, Non-GMO","dU":90.4,"dP":26.99,"nU":89.71,"nP":27.99,"qty":4300,"rating":4.4,"reviews":1343,"mon":1000.0,"comps":[{"asin":"B0011DV71G","units":6000.0,"asp":13.58,"brand":"Navitas Organics","rating":4.4,"reviews":10825.0},{"asin":"B00PWW3LQ6","units":3000.0,"asp":16.19,"brand":"Viva Naturals","rating":4.4,"reviews":7405.0},{"asin":"B0DRSQYJ3C","units":3000.0,"asp":28.99,"brand":"Nutrient Elements","rating":4.4,"reviews":1567.0},{"asin":"B07QY93MZX","units":1000.0,"asp":27.58,"brand":"Yupik","rating":4.3,"reviews":896.0},{"asin":"B000FFLHSY","units":1000.0,"asp":25.1,"brand":"Navitas Organics","rating":4.4,"reviews":10825.0}],"note":"已结束10/22；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 1,356 件（占窗内订单 1,689 件的 80%）","ws":"10/08","we":"10/22","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":25.1,"cGap":1.89,"lift":1.008,"disc":0.0357,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-TRP0907-A-UPC","asin":"B01L2U1RHG","name":"Organic Triphala Powder, 2 Pounds (Amla + Haritaki + Bibhitaki) | India Origin, Herbal Adaptogen Supplement, Supports Colon & Immune Health | Vegan, No GMOS","dU":20.2,"dP":15.99,"nU":16.71,"nP":17.99,"qty":3307,"rating":4.5,"reviews":564,"mon":400.0,"comps":[{"asin":"B07N6NQ9QS","units":1000.0,"asp":35.99,"brand":"Banyan Botanicals","rating":4.6,"reviews":2160.0},{"asin":"B003PGCUKO","units":800.0,"asp":21.99,"brand":"ORGANIC INDIA","rating":4.4,"reviews":5415.0},{"asin":"B005EIK9Z4","units":700.0,"asp":12.99,"brand":"Banyan Botanicals","rating":4.5,"reviews":2340.0},{"asin":"B000Q454D8","units":700.0,"asp":21.99,"brand":"Banyan Botanicals","rating":4.6,"reviews":2160.0},{"asin":"B019ET28WA","units":null,"asp":null,"brand":"ORGANIC INDIA","rating":4.4,"reviews":5415.0}],"note":"已结束11/06；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 303 件（占窗内订单 320 件的 95%）","ws":"10/23","we":"11/06","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":21.99,"cGap":-6.0,"lift":1.209,"disc":0.1112,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-VTB240-A","asin":"B0F5M8Z61H","name":"Micro Ingredients Vitamin B1 Thiamine 500mg Per Serving, 240 Softgels | With Benfotiamine | Made with MCT Oil | Fat & Water Soluble Forms of Vitamin B1 | Thiamine Supplement | Non-GMO, Gluten Free","dU":77,"dP":21.59,"nU":70.14,"nP":26.99,"qty":1225,"rating":4.6,"reviews":490,"mon":1000.0,"comps":[{"asin":"B0CHK2Q2T1","units":10000.0,"asp":25.99,"brand":"Dr. Berg Nutritionals","rating":4.6,"reviews":4243.0},{"asin":"B010RRTWW2","units":10000.0,"asp":7.39,"brand":"Nature Made","rating":4.7,"reviews":19860.0},{"asin":"B01J4OUZBG","units":10000.0,"asp":14.98,"brand":"Nutricost","rating":4.7,"reviews":11863.0},{"asin":"B07L1C5JHZ","units":9000.0,"asp":9.99,"brand":"Nutricost","rating":4.7,"reviews":6525.0},{"asin":"B0009P3DRS","units":9000.0,"asp":5.99,"brand":"NOW Foods","rating":4.7,"reviews":10405.0}],"note":"已结束11/19；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 1,155 件（占窗内订单 1,256 件的 92%）；库存覆盖约 17 天（1,225÷70.14），但基准含黑五偏高，属保守下限，需按常规日销复核排产","ws":"11/05","we":"11/19","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":9.99,"cGap":11.6,"lift":1.098,"disc":0.2001,"bf":true},{"brand":"micro ingredients","sku":"BA-MI-HMB240-A-UPC","asin":"B0F5M5HXC3","name":"HMB 1,000mg | 240 Softgels with Coconut Oil | Highly Bioavailable | HMB Supplements for Men & Women | Calcium Beta-Hydroxy Beta-Methylbutyrate | Supports Lean Muscle Mass & Muscle Recovery","dU":19.13,"dP":16.08,"nU":15.43,"nP":19.99,"qty":5000,"rating":4.7,"reviews":240,"mon":400.0,"comps":[{"asin":"B078JZQ5QL","units":10000.0,"asp":49.99,"brand":"Transparent Labs","rating":4.5,"reviews":1870.0},{"asin":"B07KX2GJHV","units":6000.0,"asp":19.95,"brand":"Nutricost","rating":4.5,"reviews":9028.0},{"asin":"B07YNGFFDT","units":3000.0,"asp":24.99,"brand":"MuscleTech","rating":4.4,"reviews":3556.0},{"asin":"B07LHCB9FN","units":3000.0,"asp":19.95,"brand":"Nutricost","rating":4.5,"reviews":2955.0},{"asin":"B000GIPJ16","units":1000.0,"asp":39.99,"brand":"Optimum Nutrition","rating":4.5,"reviews":2185.0}],"note":"进行中，截至12/24；非Deal价取原价List；竞品件数为销量标签下限估算；Deal 件数取窗内订单明细 293 件（活动未结束，归因仅 75 件未结算）","ws":"12/10","we":"12/24","days":15,"run":12,"status":"live","sttxt":"进行中","excl":false,"cMed":24.99,"cGap":-8.91,"lift":1.24,"disc":0.1956,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-ACE0227-A-UPC (iherb)","asin":"B06XC72G8G","name":"Micro Ingredients Organic Acerola Cherry Powder, 8oz | Natural Vitamin C Superfood, No Added Sugar, Filler Free, for Smoothies & Beverages, Non-GMO, Vegan Friendly, Brazil Origin","dU":81.4,"dP":26.96,"nU":77.43,"nP":29.95,"qty":6057,"rating":4.5,"reviews":2698,"mon":1000.0,"comps":[{"asin":"B0098U0S8C","units":10000.0,"asp":22.6,"brand":"Garden of Life","rating":4.7,"reviews":13725.0},{"asin":"B008HFOLXW","units":5000.0,"asp":32.95,"brand":"PURE SYNERGY","rating":4.7,"reviews":5641.0},{"asin":"B07663FG95","units":3000.0,"asp":8.91,"brand":"PURE ORIGINAL INGREDIENTS","rating":4.7,"reviews":7268.0},{"asin":"B07XFHGRWJ","units":2000.0,"asp":9.99,"brand":"It's Just!","rating":4.6,"reviews":6772.0},{"asin":"B008HFO7U4","units":1000.0,"asp":36.95,"brand":"PURE SYNERGY","rating":4.6,"reviews":2312.0}],"note":"已结束11/19；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 1,221 件（占窗内订单 1,426 件的 86%）；非Deal 基准窗口（11/20–11/26）落在感恩节/黑五周，含大促拉动，基准偏高 → 提升倍数被低估、库存覆盖属保守下限","ws":"11/05","we":"11/19","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":22.6,"cGap":4.36,"lift":1.051,"disc":0.0998,"bf":true},{"brand":"micro ingredients","sku":"BA-MI-OHS1021-A-UPC","asin":"B0G2ZVFD3J","name":"Micro Ingredients Organic Hemp Seeds, 36 oz | Shelled Hemp Hearts with 10g Plant Protein & 12g Omega-3 & 6 Per Serving | Natural Nutty Flavor for Smoothies, Yogurt, Salad & Recipes | Non-GMO","dU":43.4,"dP":19.98,"nU":32.43,"nP":23.99,"qty":7127,"rating":4.7,"reviews":81,"mon":800.0,"comps":[{"asin":"B07PKWT278","units":10000.0,"asp":17.48,"brand":"Manitoba Harvest","rating":4.8,"reviews":25537.0},{"asin":"B00856TSCC","units":8000.0,"asp":11.69,"brand":"Manitoba Harvest","rating":4.8,"reviews":25100.0},{"asin":"B07MYHKWPW","units":6000.0,"asp":5.49,"brand":"365 by Whole Foods Market","rating":4.8,"reviews":5115.0},{"asin":"B07MCLHNPQ","units":4000.0,"asp":12.28,"brand":"365 by Whole Foods Market","rating":4.8,"reviews":5115.0},{"asin":"B0B2X4863B","units":4000.0,"asp":10.02,"brand":"Manitoba Harvest","rating":4.7,"reviews":1112.0}],"note":"进行中，截至12/24；非Deal价取原价List；竞品件数为销量标签下限估算；Deal 件数取窗内订单明细 653 件（活动未结束，归因仅 198 件未结算）","ws":"12/10","we":"12/24","days":15,"run":12,"status":"live","sttxt":"进行中","excl":false,"cMed":11.69,"cGap":8.29,"lift":1.338,"disc":0.1672,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-ALC240-A-UPC","asin":"B0FJ36JP6S","name":"Acetyl L-Carnitine 1000mg per Serving with Alpha Lipoic Acid, 240 Softgels | Cognitive Function, Brain & Nerve Health Support. 2-in-1 ALCAR & Alpha Lipoic Acid. Non-GMO, Gluten-Free**","dU":34.47,"dP":10.11,"nU":23.43,"nP":13.99,"qty":6083,"rating":4.5,"reviews":126,"mon":600.0,"comps":[{"asin":"B076TT43SR","units":6000.0,"asp":18.95,"brand":"Nutricost","rating":4.6,"reviews":6445.0},{"asin":"B07Q6ZVMK4","units":6000.0,"asp":16.95,"brand":"NaturaLife Labs","rating":4.5,"reviews":13695.0},{"asin":"B005P0UYGA","units":3000.0,"asp":32.0,"brand":"THORNE","rating":4.7,"reviews":1209.0},{"asin":"B000QSLINE","units":1000.0,"asp":28.95,"brand":"NOW Foods","rating":4.6,"reviews":5354.0},{"asin":"B0GLK1BMX3","units":600.0,"asp":12.95,"brand":"Nutricost","rating":4.4,"reviews":97.0}],"note":"进行中，截至12/24；非Deal价取原价List；竞品件数为销量标签下限估算；Deal 件数取窗内订单明细 524 件（活动未结束，归因仅 151 件未结算）","ws":"12/10","we":"12/24","days":15,"run":12,"status":"live","sttxt":"进行中","excl":false,"cMed":18.95,"cGap":-8.84,"lift":1.471,"disc":0.2773,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-GLY1000-B-UPC","asin":"B01LBILPCG","name":"Micro Ingredients Glycine Powder, 1KG (2.2 Pounds), Glycine 1000mg Per Serving, Water Soluble and Product of USA","dU":73.93,"dP":26.11,"nU":71.29,"nP":29.99,"qty":7000,"rating":4.6,"reviews":1369,"mon":1000.0,"comps":[{"asin":"B09F83CPX8","units":10000.0,"asp":21.95,"brand":"Nutricost","rating":4.7,"reviews":2008.0},{"asin":"B0016BX8O2","units":6000.0,"asp":35.0,"brand":"Pure Encapsulations","rating":4.7,"reviews":1089.0},{"asin":"B000VYRROC","units":5000.0,"asp":31.0,"brand":"THORNE","rating":4.6,"reviews":1650.0},{"asin":"B08WJDLHMJ","units":1000.0,"asp":38.0,"brand":"Pure Encapsulations","rating":4.3,"reviews":442.0},{"asin":"B0013OVZJW","units":null,"asp":21.51,"brand":"NOW Foods","rating":4.6,"reviews":2427.0}],"note":"已结束11/19；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 1,109 件（占窗内订单 1,282 件的 87%）；非Deal 基准窗口（11/20–11/26）落在感恩节/黑五周，含大促拉动，基准偏高 → 提升倍数被低估、库存覆盖属保守下限","ws":"11/05","we":"11/19","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":31.0,"cGap":-4.89,"lift":1.037,"disc":0.1294,"bf":true},{"brand":"micro ingredients","sku":"BA-MI-FLA300-B-UPC","asin":"B01DPW5TXW","name":"Micro Ingredients Flaxseed Oil 1,400mg Per Serving, 300 Liquid Softgels | Flaxseed Oil Supplement with Omega 3, 6, & 9 Fatty Acids & Alpha Linolenic Acid (ALA), Fish Free Omega Source | Non-GMO","dU":34.87,"dP":16.09,"nU":28.57,"nP":21.99,"qty":5666,"rating":4.7,"reviews":1269,"mon":700.0,"comps":[{"asin":"B008NC7QQS","units":10000.0,"asp":10.88,"brand":"Nature Made","rating":4.8,"reviews":13912.0},{"asin":"B00126FELQ","units":4000.0,"asp":12.89,"brand":"Nature Made","rating":4.8,"reviews":8038.0},{"asin":"B00GBQ3K54","units":4000.0,"asp":16.14,"brand":"NatureWise","rating":4.6,"reviews":10083.0},{"asin":"B002VLZ81M","units":1000.0,"asp":27.99,"brand":"Barlean's","rating":4.6,"reviews":4424.0},{"asin":"B0DWRSQDW9","units":600.0,"asp":16.99,"brand":"NatureWise","rating":4.6,"reviews":255.0}],"note":"进行中，截至12/24；非Deal价取原价List；竞品件数为销量标签下限估算；Deal 件数取窗内订单明细 527 件（活动未结束，归因仅 140 件未结算）","ws":"12/10","we":"12/24","days":15,"run":12,"status":"live","sttxt":"进行中","excl":false,"cMed":16.14,"cGap":-0.05,"lift":1.221,"disc":0.2683,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-GOJ0454","asin":"B06XKJQVZ8","name":"Micro Ingredients Organic Goji Powder, 16 Ounces | 100% Natural Fruit Source | Freeze-Dried Berries | Sulfate & Additive Free | Great Flavor for Drinks, Snacks, & Beverages | Non-GMO & Vegan","dU":25.2,"dP":22.49,"nU":16.57,"nP":24.99,"qty":4185,"rating":4.6,"reviews":1143,"mon":400.0,"comps":[{"asin":"B0011DV71G","units":6000.0,"asp":13.58,"brand":"Navitas Organics","rating":4.4,"reviews":10825.0},{"asin":"B00PWW3LQ6","units":3000.0,"asp":16.19,"brand":"Viva Naturals","rating":4.4,"reviews":7405.0},{"asin":"B000FFLHSY","units":1000.0,"asp":25.1,"brand":"Navitas Organics","rating":4.4,"reviews":10825.0},{"asin":"B0823HXDMF","units":200.0,"asp":14.99,"brand":"Navitas Organics","rating":4.2,"reviews":497.0},{"asin":"B0037RMHSG","units":200.0,"asp":7.96,"brand":"Navitas Organics","rating":4.6,"reviews":1114.0}],"note":"已结束11/06；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 378 件（占窗内订单 402 件的 94%）","ws":"10/23","we":"11/06","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":14.99,"cGap":7.5,"lift":1.521,"disc":0.1,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-ALL0600","asin":"B0F7NBHZ52","name":"Micro Ingredients Allulose Sweetener, 300 Packets | Zero Calorie | Plant Based | No Erythritol | No Aftertaste | Vegan Sugar Alternative | Great for Baking and Beverages | Keto Friendly","dU":45.33,"dP":19.19,"nU":27.86,"nP":23.99,"qty":5333,"rating":4.3,"reviews":3927,"mon":700.0,"comps":[{"asin":"B07YBTWGPM","units":9000.0,"asp":8.39,"brand":"Wholesome","rating":4.3,"reviews":12128.0},{"asin":"B0FMS71V4C","units":7000.0,"asp":16.99,"brand":"Morning Pep","rating":4.4,"reviews":1821.0},{"asin":"B0FM4MMBFK","units":6000.0,"asp":27.99,"brand":"Morning Pep","rating":4.4,"reviews":1821.0},{"asin":"B0D6P46547","units":3000.0,"asp":35.99,"brand":"DureLife","rating":4.5,"reviews":3488.0},{"asin":"B07WRN4C2J","units":1000.0,"asp":9.99,"brand":"It's Just!","rating":4.3,"reviews":6901.0}],"note":"已结束10/06；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 408 件（占窗内订单 486 件的 84%）","ws":"09/28","we":"10/06","days":9,"run":9,"status":"ended","sttxt":"已结束","excl":false,"cMed":16.99,"cGap":2.2,"lift":1.627,"disc":0.2001,"bf":false},{"brand":"","sku":"BA-MI-AST050-UPC","asin":null,"name":"","dU":null,"dP":null,"nU":null,"nP":null,"qty":null,"rating":null,"reviews":null,"mon":null,"comps":[],"note":"活动表无记录，仅 SKU 占位；非Deal价缺；无绑定竞品；我方评分/评论未采集；库存表该 SKU 为空；Deal 件数取活动归因 nan 件（占窗内订单 nan 件的 nan%）","ws":null,"we":null,"days":null,"run":null,"status":"noDeal","sttxt":"无活动数据","excl":false,"cMed":null,"cGap":null,"lift":null,"disc":null,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-CNS0907-B-UPC","asin":"B0C9PGM2LW","name":"Micro Ingredients Organic Cinnamon Sticks Whole, 2lb (200+ Sticks) | Bold Aroma & Flavor | Great for Tea, Desserts & Cooking | Non-GMO, Vegan Friendly, Bulk Supply","dU":null,"dP":null,"nU":59.29,"nP":26.95,"qty":6615,"rating":4.5,"reviews":849,"mon":1000.0,"comps":[{"asin":"B00ZK8YIXW","units":60000.0,"asp":7.29,"brand":"Simply Organic","rating":4.8,"reviews":35958.0},{"asin":"B0CLS9X9Z8","units":9000.0,"asp":6.99,"brand":"52USA","rating":4.3,"reviews":3289.0},{"asin":"B091PMD8FH","units":5000.0,"asp":10.99,"brand":"Organic Spice Shop","rating":4.4,"reviews":1256.0},{"asin":"B081R6TDNX","units":3000.0,"asp":18.15,"brand":"True Organic","rating":4.6,"reviews":1278.0},{"asin":"B09MCLZ9P2","units":2000.0,"asp":28.97,"brand":"1400S SPICES","rating":4.4,"reviews":2217.0}],"note":"人工核实未参加活动（活动表误挂，归因 0 件）；窗内常规价销售 851 件（56.7 件/天，ASP $26.79）；非Deal 日销 59.29；竞品件数为销量标签下限估算","ws":null,"we":null,"days":null,"run":null,"status":"noDeal","sttxt":"未参加活动","excl":false,"cMed":10.99,"cGap":null,"lift":null,"disc":null,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-MTP0227","asin":"B0GDK9HN4T","name":"Micro Ingredients Organic MCT Oil Powder with Prebiotic Fiber, 8 oz | C8 & C10 MCT Oil for Coffee Creamer, 22 Servings | Unflavored, Keto & Vegan Friendly, Non-GMO, Gluten Free","dU":37.6,"dP":15.99,"nU":27.14,"nP":19.99,"qty":4273,"rating":4.6,"reviews":5544,"mon":800.0,"comps":[{"asin":"B0181U4TOI","units":10000.0,"asp":19.01,"brand":"Nature's Way","rating":4.6,"reviews":52740.0},{"asin":"B00XM0Y9SE","units":10000.0,"asp":26.95,"brand":"Sports Research","rating":4.7,"reviews":33300.0},{"asin":"B00P8E0QQG","units":10000.0,"asp":29.99,"brand":"Bulletproof","rating":4.6,"reviews":31432.0},{"asin":"B0747B7X2Z","units":8000.0,"asp":30.01,"brand":"Nature's Way","rating":4.6,"reviews":52740.0},{"asin":"B07XTZRXCV","units":4000.0,"asp":64.99,"brand":"Natural Force","rating":4.7,"reviews":2126.0}],"note":"已结束11/19；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 564 件（占窗内订单 620 件的 91%）；非Deal 基准窗口（11/20–11/26）落在感恩节/黑五周，含大促拉动，基准偏高 → 提升倍数被低估、库存覆盖属保守下限","ws":"11/05","we":"11/19","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":29.99,"cGap":-14.0,"lift":1.385,"disc":0.2001,"bf":true},{"brand":"micro ingredients","sku":"BA-MI-PLH500-B-UPC","asin":"B0DWDVSHZW","name":"Micro Ingredients Psyllium Husk Capsules 3000mg Per Serving, 500 Veg Caps | Soluble Prebiotic Fiber Supplement for Women & Men | Daily Psyllium Husk Fiber Pills | 83 Servings | Non-GMO, Gluten Free","dU":135.87,"dP":15.99,"nU":64.43,"nP":21.99,"qty":15000,"rating":4.4,"reviews":484,"mon":1000.0,"comps":[{"asin":"B005P0XUAM","units":40000.0,"asp":11.0,"brand":"NOW Foods","rating":4.6,"reviews":34085.0},{"asin":"B001TH7K0G","units":30000.0,"asp":29.78,"brand":"Metamucil","rating":4.6,"reviews":27661.0},{"asin":"B0013OW2KS","units":20000.0,"asp":23.09,"brand":"NOW Foods","rating":4.6,"reviews":34085.0},{"asin":"B01BMQRQ3E","units":10000.0,"asp":21.95,"brand":"Sunergetic","rating":4.5,"reviews":7849.0},{"asin":"B0HC91MNK2","units":1000.0,"asp":23.97,"brand":"Physician's CHOICE","rating":4.2,"reviews":68.0}],"note":"已结束11/06；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 2,038 件（占窗内订单 2,180 件的 93%）","ws":"10/23","we":"11/06","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":23.09,"cGap":-7.1,"lift":2.109,"disc":0.2729,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-WMK1814-A-UPC","asin":"B0CLFXDX4Z","name":"Whole Milk Powder, 4 lb. rBST Hormone Free, Farm Fresh Powdered Milk | Dry Milk Powder Ideal for Baking & Everyday Use. Single Ingredient, No Additives. Bulk Supply, 60 Servings. Gluten-Free.","dU":null,"dP":null,"nU":235.43,"nP":38.99,"qty":null,"rating":4.5,"reviews":1597,"mon":4000.0,"comps":[{"asin":"B00E5XMY0M","units":10000.0,"asp":14.19,"brand":"Nido","rating":4.7,"reviews":24087.0},{"asin":"B0099XI58S","units":10000.0,"asp":17.99,"brand":"Hoosier Hill Farm","rating":4.6,"reviews":16998.0},{"asin":"B002S1KVVM","units":4000.0,"asp":9.98,"brand":"NOW Foods","rating":4.6,"reviews":2976.0},{"asin":"B0DZWV3R2L","units":2000.0,"asp":23.99,"brand":"Gya Tea Co","rating":4.6,"reviews":342.0},{"asin":"B08769TPSY","units":300.0,"asp":29.99,"brand":"Hoosier Hill Farm","rating":4.6,"reviews":17003.0}],"note":"人工核实未参加活动（活动表误挂，归因 0 件）；窗内常规价销售 6,962 件（267.8 件/天，ASP $29.55）；非Deal 日销 235.43；竞品件数为销量标签下限估算","ws":null,"we":null,"days":null,"run":null,"status":"noDeal","sttxt":"未参加活动","excl":false,"cMed":17.99,"cGap":null,"lift":null,"disc":null,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-WMK0907-UPC","asin":"B0GSS9Z71F","name":"Whole Milk Powder, 2 lb. rBST Hormone Free, Farm Fresh Powdered Milk | Dry Milk Powder Ideal for Baking & Everyday Use. Single Ingredient, No Additives. Bulk Supply, 30 Servings. Gluten-Free.","dU":null,"dP":null,"nU":63.43,"nP":26.99,"qty":null,"rating":4.5,"reviews":1596,"mon":1000.0,"comps":[{"asin":"B0099XI58S","units":10000.0,"asp":17.99,"brand":"Hoosier Hill Farm","rating":4.6,"reviews":16998.0},{"asin":"B002S1KVVM","units":4000.0,"asp":9.98,"brand":"NOW Foods","rating":4.6,"reviews":2976.0},{"asin":"B0DZWV3R2L","units":2000.0,"asp":23.99,"brand":"Gya Tea Co","rating":4.6,"reviews":342.0},{"asin":"B004K0862K","units":1000.0,"asp":28.49,"brand":"Peak","rating":4.6,"reviews":2469.0},{"asin":"B08769TPSY","units":300.0,"asp":29.99,"brand":"Hoosier Hill Farm","rating":4.6,"reviews":17003.0}],"note":"有活动ID但无活动窗/销量，仅基准日销；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；库存表该 SKU 为空；Deal 件数取活动归因 nan 件（占窗内订单 nan 件的 nan%）","ws":null,"we":null,"days":null,"run":null,"status":"noDeal","sttxt":"无活动数据","excl":false,"cMed":23.99,"cGap":null,"lift":null,"disc":null,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-NNC300-B-UPC","asin":"B0FM9S8NQZ","name":"Micro Ingredients NAC Supplement 600mg Per Serving with NAD+ & Coconut Oil, 300 Softgels | 2-in-1 N Acetyl L Cysteine Plus Nicotinamide Forms | NAD Supplements for Women & Men | Non-GMO, Gluten Free","dU":175.13,"dP":19.99,"nU":274.71,"nP":24.99,"qty":20000,"rating":4.1,"reviews":559,"mon":4000.0,"comps":[{"asin":"B008ML8D4O","units":20000.0,"asp":11.24,"brand":"Life Extension","rating":4.6,"reviews":8376.0},{"asin":"B000MGWFWI","units":20000.0,"asp":10.79,"brand":"NOW Foods","rating":4.6,"reviews":21892.0},{"asin":"B01CUQFKW4","units":20000.0,"asp":15.95,"brand":"Nutricost","rating":4.6,"reviews":15475.0},{"asin":"B00OA6NLG0","units":10000.0,"asp":38.5,"brand":"Pure Encapsulations","rating":4.7,"reviews":4235.0},{"asin":"B000FGZG3A","units":10000.0,"asp":33.0,"brand":"THORNE","rating":4.7,"reviews":2719.0}],"note":"已结束10/22；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 2,627 件（占窗内订单 3,143 件的 84%）","ws":"10/08","we":"10/22","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":15.95,"cGap":4.04,"lift":0.638,"disc":0.2001,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-LSM240","asin":"B0FJ46RC8P","name":"Micro Ingredients Lions Mane+ with Omega-3 EPA DHA & Phosphatidylserine – 240 Softgels with MCT Oil for Better Absorption – Fruiting Body & Mycelium Superfood Mushroom Extract – Lemon Flavored","dU":25.6,"dP":16.99,"nU":36.14,"nP":19.99,"qty":8333,"rating":4.6,"reviews":237,"mon":900.0,"comps":[{"asin":"B078SZX3ML","units":10000.0,"asp":34.95,"brand":"Real Mushrooms","rating":4.5,"reviews":24027.0},{"asin":"B07PM8X5CG","units":10000.0,"asp":19.95,"brand":"Double Wood Supplements","rating":4.6,"reviews":12079.0},{"asin":"B0CVNDCTNT","units":4000.0,"asp":19.89,"brand":"NUTRAHARMONY","rating":4.6,"reviews":2066.0},{"asin":"B00OVF9DVM","units":4000.0,"asp":47.21,"brand":"Host Defense","rating":4.6,"reviews":15168.0},{"asin":"B0D94RTZGR","units":2000.0,"asp":9.99,"brand":"Horbäach","rating":4.6,"reviews":1367.0}],"note":"已结束12/17；非Deal价取当前挂牌价；竞品件数为销量标签下限估算；Deal 件数取活动归因 384 件（占窗内订单 562 件的 68%）","ws":"12/03","we":"12/17","days":15,"run":15,"status":"ended","sttxt":"已结束","excl":false,"cMed":19.95,"cGap":-2.96,"lift":0.708,"disc":0.1501,"bf":false},{"brand":"deal supplement","sku":"BA-DS-GLY1000","asin":"B0GYBDZPC9","name":"DEAL SUPPLEMENT Glycine Powder 3g Per Serving, 1kg (2.2lb), Sleep Support* | Free-Form Glycine Amino Acid Supplement for Men & Women. Bulk Supply. Unflavored, Water-Soluble. Vegan Friendly, Gluten Free.","dU":86.4,"dP":19.98,"nU":15.57,"nP":26.99,"qty":3600,"rating":4.7,"reviews":58,"mon":900.0,"comps":[{"asin":"B002J0RHTQ","units":10000.0,"asp":11.39,"brand":"NOW Foods","rating":4.6,"reviews":7514.0},{"asin":"B09F83CPX8","units":10000.0,"asp":21.95,"brand":"Nutricost","rating":4.7,"reviews":2006.0},{"asin":"B000VYRROC","units":6000.0,"asp":31.0,"brand":"THORNE","rating":4.6,"reviews":1650.0},{"asin":"B0016BX8O2","units":6000.0,"asp":35.0,"brand":"Pure Encapsulations","rating":4.7,"reviews":1089.0},{"asin":"B0013OVZJW","units":null,"asp":21.51,"brand":"NOW Foods","rating":4.6,"reviews":2427.0}],"note":"进行中，截至12/24；非Deal价取原价List；竞品件数为销量标签下限估算；Deal 件数取窗内订单明细 1,314 件（活动未结束，归因仅 269 件未结算）","ws":"12/10","we":"12/24","days":15,"run":12,"status":"live","sttxt":"进行中","excl":false,"cMed":21.95,"cGap":-1.97,"lift":5.549,"disc":0.2597,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-SOM120-A-UPC","asin":"B0FN669XZP","name":"Micro Ingredients Supreme Omega-3 Fish Oil w/Ultra High EPA & DHA, Burpless Softgels | rTG Omega-3 with Vitamin D3 | Wild-Caught Cold Deep-Sea Fish | Lemon Flavor, Easy to Swallow, 120ct","dU":null,"dP":null,"nU":91,"nP":39.99,"qty":17187,"rating":4.7,"reviews":492,"mon":900.0,"comps":[{"asin":"B07DX89ZHN","units":90000.0,"asp":28.81,"brand":"Sports Research","rating":4.8,"reviews":62692.0},{"asin":"B0739KKHWL","units":50000.0,"asp":34.2,"brand":"Nordic Naturals","rating":4.7,"reviews":61247.0},{"asin":"B01NBTJFJB","units":30000.0,"asp":34.95,"brand":"MAV NUTRITION","rating":4.6,"reviews":32105.0},{"asin":"B01BTBZWBU","units":20000.0,"asp":59.95,"brand":"Sports Research","rating":4.8,"reviews":62692.0},{"asin":"B0FDB3H3S3","units":6000.0,"asp":19.99,"brand":"Arofum","rating":4.7,"reviews":1539.0}],"note":"人工核实未参加活动（活动表误挂，归因 4 件）；窗内常规价销售 1,296 件（86.4 件/天，ASP $37.46）；非Deal 日销 91；竞品件数为销量标签下限估算","ws":null,"we":null,"days":null,"run":null,"status":"noDeal","sttxt":"未参加活动","excl":false,"cMed":34.2,"cGap":null,"lift":null,"disc":null,"bf":false},{"brand":"micro ingredients","sku":"BA-MI-YEA0454-UPC","asin":"B0GTRQTHGT","name":"Organic Non-Fortified Nutritional Yeast Flakes, 1 lb. Vegan Cheese Topping | Naturally Occurring Protein, Fiber & B Vitamins. Dairy Free Cheese Substitute & Seasoning for Popcorn, Pasta & More. Non-GMO.","dU":42.27,"dP":16,"nU":11.57,"nP":19.99,"qty":3414,"rating":4.5,"reviews":2532,"mon":600.0,"comps":[{"asin":"B002863BIW","units":10000.0,"asp":5.63,"brand":"BRAGG","rating":4.7,"reviews":9991.0},{"asin":"B09HJNL75R","units":10000.0,"asp":14.99,"brand":"BRAGG","rating":4.7,"reviews":23779.0},{"asin":"B06Y1JPZ4F","units":6000.0,"asp":19.19,"brand":"Anthony's","rating":4.7,"reviews":25603.0},{"asin":"B00PJ3IPMI","units":800.0,"asp":17.99,"brand":"Sari Foods Co","rating":4.6,"reviews":10088.0},{"asin":"B0GYQHPNV2","units":200.0,"asp":29.97,"brand":"Jungle Powders","rating":4.6,"reviews":37.0}],"note":"进行中，截至12/24；非Deal价取原价List；竞品件数为销量标签下限估算；Deal 件数取窗内订单明细 640 件（活动未结束，归因仅 130 件未结算）","ws":"12/10","we":"12/24","days":15,"run":12,"status":"live","sttxt":"进行中","excl":false,"cMed":17.99,"cGap":-1.99,"lift":3.653,"disc":0.1996,"bf":false}];
+const fmt=(n,d=0)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIERS=[['hi','偏高 ≥270 天','var(--red)'],['wa','关注 180–269','var(--amb)'],['ok','合理 90–179','var(--grn)'],['lo','偏紧 <90','var(--blu)'],['na','无法计算','var(--mut)']];
+const tierOf=c=>c==null?'na':c>=270?'hi':c>=180?'wa':c>=90?'ok':'lo';
+const short=s=>{s=String(s||'').replace(/^Micro Ingredients\s+/i,'').replace(/^Deal\s+/i,'');let t=s.split('|')[0].trim();if(t.length>70)t=t.slice(0,68)+'…';return t};
+// QTY grouped by ASIN (THE400 A/B share one ASIN)
+const qByAsin={};D.forEach(x=>{if(x.asin&&x.qty)qByAsin[x.asin]=(qByAsin[x.asin]||0)+x.qty});
+D.forEach((x,i)=>{
+  x.id='r'+i;
+  x.dup=x.asin&&D.filter(y=>y.asin===x.asin).length>1;
+  x.qa=x.asin?qByAsin[x.asin]:x.qty;
+  x.mix=(x.nU!=null)?((x.dU!=null)?(x.dU+x.nU)/2:x.nU):(x.dU!=null?x.dU:null);
+  x.lift=x.dU&&x.nU?x.dU/x.nU:null;
+  x.disc=x.dP&&x.nP?1-x.dP/x.nP:null;
+  x.isNew=!x.asin;
+  x.text=[x.sku,x.asin,x.name,x.brand,...x.comps.map(c=>c.brand+' '+c.asin)].join(' ').toLowerCase();
+});
+let mode='c';
+const cov=x=>{const u=mode==='n'?x.nU:x.mix;if(!x.qa)return null;if(u===0)return 9999;return u?x.qa/u:null};
+
+// KPIs
+function kpis(){
+  const tot=D.reduce((a,x)=>a+(x.excl?0:(x.qty||0)),0);
+  const cnt={};D.forEach(x=>{const t=tierOf(cov(x));cnt[t]=(cnt[t]||0)+1});
+  document.getElementById('kpis').innerHTML=
+    `<div class="kpi"><b>${fmt(tot)}</b><span>合计下单件数 · ${D.length} 个 SKU</span></div>`+
+    `<div class="kpi r"><b>${cnt.hi||0}</b><span>偏高（≥270 天）</span></div>`+
+    `<div class="kpi a"><b>${cnt.wa||0}</b><span>关注（180–269 天）</span></div>`+
+    `<div class="kpi"><b>${cnt.ok||0}</b><span>合理（90–179 天）</span></div>`+
+    `<div class="kpi b"><b>${cnt.lo||0}</b><span>偏紧（&lt;90 天）</span></div>`;
+}
+document.getElementById('legend').innerHTML=TIERS.map(t=>`<span><i style="background:${t[2]}"></i>${t[1]}</span>`).join('');
+const bsel=document.getElementById('brand');
+[...new Set(D.map(x=>x.brand).filter(Boolean))].forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;bsel.appendChild(o)});
+
+function detail(x){
+  const meRow=x.asin?`<tr class="me"><td>我方</td><td>${esc(x.asin)}</td><td class="num">${fmt(x.mon)}</td><td class="num">${x.nP?'$'+fmt(x.nP,2):'—'}</td><td class="num">${fmt(x.rating,1)}</td><td class="num">${fmt(x.reviews)}</td></tr>`:'';
+  const comp=x.comps.length?`<div class="scroll"><table><thead><tr><th>品牌</th><th>ASIN</th><th>近月销量</th><th>价格</th><th>评分</th><th>评论</th></tr></thead><tbody>${meRow}${x.comps.map(c=>`<tr><td>${esc(c.brand)}</td><td><a href="https://www.amazon.com/dp/${esc(c.asin)}" target="_blank" rel="noopener">${esc(c.asin)}</a></td><td class="num">${fmt(c.units)}</td><td class="num">${c.asp?'$'+fmt(c.asp,2):'—'}</td><td class="num">${fmt(c.rating,1)}</td><td class="num">${fmt(c.reviews)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="cell">无竞品数据。</p>';
+  const u1=x.nU,u2=x.mix;const c1=(u1!=null&&x.qa)?(u1===0?9999:x.qa/u1):null,c2=(u2!=null&&x.qa)?(u2===0?9999:x.qa/u2):null;
+  return `<div class="det"><div>
+    <h3>产品</h3><p>${esc(x.name)}</p>
+    <dl class="kv">
+      <dt>SKU</dt><dd>${esc(x.sku)}</dd>
+      <dt>ASIN</dt><dd>${x.asin?`<a href="https://www.amazon.com/dp/${esc(x.asin)}" target="_blank" rel="noopener">${esc(x.asin)}</a>`:'—'}</dd>
+      <dt>Deal 窗口</dt><dd>${x.ws?esc(x.ws+' – '+x.we+'（'+x.days+' 天'+(x.status==='live'?'，已跑 '+x.run+' 天':'')+'）'):'—'}</dd>
+      <dt>竞品 ASP 中位</dt><dd class="num">${x.cMed?'$'+fmt(x.cMed,2):'—'}${x.cGap?' <span class="t-'+(x.cGap>0?'hi':'lo')+'">我方'+(x.cGap>0?'高':'低')+' $'+fmt(Math.abs(x.cGap),2)+'</span>':''}</dd>
+      <dt>Deal 日销 / ASP</dt><dd class="num">${fmt(x.dU,1)} 件 / ${x.dP?'$'+fmt(x.dP,2):'—'}</dd>
+      <dt>平日日销 / ASP</dt><dd class="num">${fmt(x.nU)} 件 / ${x.nP?'$'+fmt(x.nP,2):'—'}</dd>
+      <dt>平均日销</dt><dd class="num">${fmt(x.mix,1)} 件</dd>
+      <dt>可卖天数</dt><dd class="num">平均 ${c2>=9000?'无销量（近期 0 件）':fmt(c2)+' 天'} · 仅平日 ${c1>=9000?'无销量':fmt(c1)+' 天'}</dd>
+      ${x.dup?`<dt>同 ASIN</dt><dd>与另一 SKU 共用 ASIN，按合计 QTY ${fmt(x.qa)} 计算</dd>`:''}
+      <dt>备注</dt><dd>${esc(x.note||'—')}</dd>
+    </dl></div>
+    <div><h3>我方与竞品（销量为前台近月下限）</h3>${comp}</div></div>`;
+}
+
+function render(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const b=bsel.value, s=document.getElementById('sort').value;
+  let L=D.filter(x=>(!b||x.brand===b)&&(!q||x.text.includes(q)));
+  const k={cov:x=>-(cov(x)??-1),covA:x=>cov(x)??1e9,qty:x=>-(x.qty||0),mon:x=>-(x.mon||0),nU:x=>-(x.nU||0),mix:x=>-(x.mix||0),lift:x=>-(x.lift||0)}[s];
+  L.sort((a,b)=>k(a)-k(b));
+  const open=new Set([...document.querySelectorAll('.row[open]')].map(e=>e.id));
+  document.getElementById('list').innerHTML=L.map(x=>{
+    const c=cov(x),t=tierOf(c),w=c==null?0:Math.min(100,c/400*100);
+    const tierName=TIERS.find(z=>z[0]===t)[1].split(' ')[0];
+    const bkey=x.brand==='deal supplement'?'DS':(x.brand==='naturebell'?'NB':'MI');
+    const stChip=x.sttxt==='进行中'?`<span class="chip">进行中 ${x.run||12} 天</span>`:(x.sttxt==='已结束'?`<span class="chip">已结束</span>`:`<span class="chip">${esc(x.sttxt)}</span>`);
+    const bfChip=x.bf?`<span class="chip ds">黑五基准</span>`:'';
+    const chip=`<span class="chip ${x.brand==='deal supplement'?'ds':''}">${bkey}</span>${stChip}${bfChip}`;
+    return `<details class="row" id="${x.id}"${open.has(x.id)?' open':''}><summary>
+      <div class="nm"><b>${chip}${esc(short(x.name))}</b><small>${esc(x.sku)}${x.asin?' · '+esc(x.asin):''}</small></div>
+      <div class="cell">下单量<br><span class="num">${fmt(x.qty)}</span></div>
+      <div class="cell">日销 平日 / Deal<br><span class="num">${fmt(x.nU)} / ${fmt(x.dU,0)}</span>${x.lift?` <span class="num">×${fmt(x.lift,1)}</span>`:''}</div>
+      <div class="cell">平均日销<br><span class="num avg">${fmt(x.mix,1)}</span></div>
+      <div class="cell">ASP 平日 / Deal<br><span class="num">${x.nP?'$'+fmt(x.nP,2):'—'} / ${x.dP?'$'+fmt(x.dP,2):'—'}</span>${x.disc&&x.disc>0.005?` <span class="t-wa">-${fmt(x.disc*100)}%</span>`:''}</div>
+      <div class="cov"><div class="top"><span class="t-${t}">${tierName}${x.dup?' · 合并 A/B':''}</span><span class="num t-${t}">${c==null?'—':(c>=9000?'无销量':fmt(c)+' 天')}</span></div>
+        <div class="bar"><i style="width:${w}%;background:${TIERS.find(z=>z[0]===t)[2]}"></i><u style="left:45%"></u></div>
+        <span class="cell">${fmt(x.rating,1)}★ · ${fmt(x.reviews)} 评论${x.mon?' · 近月 '+fmt(x.mon)+'+':''}</span></div>
+    </summary>${detail(x)}</details>`}).join('');
+  document.getElementById('empty').hidden=L.length>0;
+  document.getElementById('count').textContent=`显示 ${L.length} / ${D.length} 个 SKU · 点开一行看完整品名、Deal 窗口与竞品对比`;
+}
+document.querySelectorAll('.seg button').forEach(btn=>btn.addEventListener('click',()=>{
+  mode=btn.dataset.m;document.querySelectorAll('.seg button').forEach(z=>z.setAttribute('aria-pressed',z===btn));kpis();render();
+}));
+['q','brand','sort'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+kpis();render();
+}
+</script>
+</body>
+</html>
