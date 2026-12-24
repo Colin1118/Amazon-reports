@@ -78,7 +78,7 @@
       color: var(--muted);
       font-size: 16px;
       line-height: 1.6;
-      max-width: 640px;
+      max-width: 680px;
     }
 
     main {
@@ -213,7 +213,7 @@
     <div class="badge">持续更新中</div>
     <h1>Amazon 业务报表中心</h1>
     <p class="subtitle">
-      集中展示亚马逊竞品跟踪与生产会相关报表，点击下方卡片即可查看最新交互式数据。
+      集中展示亚马逊竞品跟踪、生产会及竞品异常监控报表，点击下方卡片即可查看最新交互式数据。
     </p>
   </header>
 
@@ -264,6 +264,33 @@
         </p>
         <div class="card-footer">
           <span class="tag">生产会</span>
+          <span class="open-link">
+            查看报表
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/>
+              <path d="M13 6l6 6-6 6"/>
+            </svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- 报表卡片 3：竞品异常监控报表 -->
+      <a class="card" href="./amazon-weekly/anomaly.html" target="_blank" rel="noopener">
+        <div class="card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <h2>竞品异常监控报表</h2>
+        <p>
+          监控竞品价格、排名、库存及促销等异常波动，及时识别风险与变化，辅助快速决策。
+        </p>
+        <div class="card-footer">
+          <span class="tag">异常监控</span>
           <span class="open-link">
             查看报表
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
