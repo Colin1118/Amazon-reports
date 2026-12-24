@@ -514,7 +514,7 @@ tr.chg-lv3{background:rgba(192,57,43,.035)}
     <div class="qgrid" id="qCards"></div>
     <div class="controls" style="margin-top:10px">
       <span class="note" id="qNote"></span>
-      <input type="search" id="qq" placeholder="搜索我方 ASIN / 品牌…" style="min-width:200px">
+      <input type="search" id="qq" placeholder="搜索我方 ASIN / 品牌 / 短标题…" style="min-width:200px">
       <select id="qSameF" title="绑定竞品中与我方同剂型的数量（含 12/24 补采）">
         <option value="">同剂型数量</option>
         <option value="lt3">同剂型 &lt;3 家</option>
@@ -564,7 +564,7 @@ tr.chg-lv3{background:rgba(192,57,43,.035)}
       <select id="alignF"><option value="">全部</option><option>同向（跟市场）</option><option>逆向（市场反向）</option>
         <option>市场无共识</option><option>我方未动</option></select>
       <select id="sameF" title="5个绑定竞品中与我方同分类的数量"><option value="">同分类数量</option><option value="lt3">同分类 &lt;3 家</option><option value="ge3">同分类 ≥3 家</option><option value="eq0">0 家</option><option value="eq1">1 家</option><option value="eq2">2 家</option><option value="eq3">3 家</option><option value="eq4">4 家</option><option value="eq5">5 家</option></select>
-      <input type="search" id="alignQ" placeholder="搜索我方 ASIN…" style="min-width:200px">
+      <input type="search" id="alignQ" placeholder="搜索我方 ASIN / 短标题 / 品牌…" style="min-width:200px">
     </div>
     <table id="tAlign"></table>
     <div class="foot"><b>判定逻辑（价格 + 促销两条线）</b>：先看同分类竞品的价格方向——<b>≥2 家同向且多于反向</b>才算价格共识，我方方向一致=「同向」、相反=「逆向」；价格无共识时再看促销——<b>≥2 家且过半在促销</b>算促销共识，我方也在促销=「同向」，我方没跟且动过价=「逆向」，我方价格没动=「我方未动」；两条线都没共识才是「市场无共识」。所以 3/5 家在做促销不会再被判成无共识。<b>我方未动</b>=我方价格变化小于 0.5%。</div>
@@ -971,6 +971,14 @@ function thumbHtml(a, img){
   const src = img || IMG_MAP[a];
   if(src) return `<img class="thumb" referrerpolicy="no-referrer" src="${src}" loading="lazy" alt="" onerror="this.classList.add('ph');this.removeAttribute('src');this.title='主图未抓到';this.textContent=(this.closest('tr')?.querySelector('.as')?.textContent||'').slice(-4)||'无图'">`;
   return `<span class="thumb ph" title="主图未抓到">无图</span>`;
+}
+const _normv = v => String(v==null?"":v).toLowerCase().replace(/\s+/g," ").trim();
+/* 搜索框：ASIN / 品牌 / 短标题(st) / 完整标题 统一匹配，多个关键词用空格分隔（AND） */
+function tkMatch(q, ...vals){
+  const ks = _normv(q).split(" ").filter(Boolean);
+  if(!ks.length) return true;
+  const hay = _normv(vals.filter(Boolean).join(" | "));
+  return ks.every(k=>hay.indexOf(k)>=0);
 }
 const ORG = {}, ORGC = {};
 R.forEach(r=>{ if(r.org===1) (r.ty==="我方" ? ORG : ORGC)[r.a] = 1; });
@@ -1644,7 +1652,7 @@ function qRows(){
   let list = QR.filter(r=>{
     if(qSel && r.q!==qSel) return false;
     if(!sameCountMatch(r.n_same, qSameSel)) return false;
-    if(qStr){ const s=qStr.toLowerCase(); if(!(r.a.toLowerCase().includes(s)||(r.br||"").toLowerCase().includes(s))) return false; }
+    if(qStr){ const _me=(DATA.detail||{})[r.a]?.me||{}; if(!tkMatch(qStr, r.a, r.br, r.st, _me.title)) return false; }
     return true;
   });
   const key = {
@@ -1938,7 +1946,7 @@ function renderAlign(){
   const list = G.filter(g=>{
     if(alignSel && g.align!==alignSel) return false;
     if(!sameCountMatch(g.n_same, sameSel)) return false;
-    if(alignQ){ const s=alignQ.toLowerCase(); if(!(g.a.toLowerCase().includes(s)||(g.br||"").toLowerCase().includes(s))) return false; }
+    if(alignQ){ const _me=(DATA.detail||{})[g.a]?.me||{}; if(!tkMatch(alignQ, g.a, g.br, g.st, _me.title)) return false; }
     return true;
   }).sort((a,b)=>{ const w={"逆向（市场反向）":0,"同向（跟市场）":1,"市场无共识":2,"我方未动":3,"我方无基线价":4};
     return (w[a.align]??9)-(w[b.align]??9) || Math.abs(b.pct||0)-Math.abs(a.pct||0); });
@@ -1952,7 +1960,7 @@ function renderAlign(){
           : `<span class="note">${g.align}</span>`;
         const dirTxt = g.dir ? `${arrow(g.pct)} ${g.dir}` : "—";
         return `<tr class="mc" data-a="${g.a}"><td><div class="asincell">${thumbHtml(g.a)}<div><a class="as" href="${AMZ(g.a)}" target="_blank" rel="noopener">${g.a}</a>${orgTg(g.a)}
-            <div class="note" style="font-size:10.5px">${esc(g.br||"")}${g.form?` · ${esc(g.form)}`:""}</div>${ratingBadge(g.a)}${salesBadge(g.a)}</div></div></td>
+            <div class="note" style="font-size:10.5px">${esc(g.st||g.br||"")}${g.form?` · ${esc(g.form)}`:""}</div>${ratingBadge(g.a)}${salesBadge(g.a)}</div></div></td>
           <td>${dirTxt}</td><td class="num">${g.up} / ${g.dn} / ${g.flat}</td><td class="num" title="5个绑定竞品中与我方同分类的数量">${g.n_same}/${g.n}</td><td class="num">${g.promoN||0}${g.isPromo==="是"?`<div class="note" style="font-size:10px">我方也在</div>`:""}</td><td>${tag}${g.alignWhy?`<div class="note" style="font-size:10px;line-height:1.45">${esc(g.alignWhy)}</div>`:""}</td>
           <td class="num">${mv?`<div>${esc(mv.br||"")} ${pc(mv.pct)}</div>${ratingBadge(mv.a)}${salesHtml(mv.bsales,mv.sales)}`:"—"}</td>
           <td class="num ${cls(g.pct)}">${g.pct==null?"—":pc(g.pct)}</td></tr>`;
